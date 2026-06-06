@@ -4,7 +4,7 @@
 
 비행기 조종석의 MFD(다기능 디스플레이), 아날로그 계기, 어넌시에이터 패널을 그대로 옮겨온 UI로 음악을 재생합니다. Tauri 2 + React 18 기반의 네이티브 데스크톱 앱입니다.
 
-![Avionix MX-1900 cockpit UI](design_reference/smjo-music/screenshots/check2.png)
+![Avionix MX-1900 cockpit UI](docs/screenshot.png)
 
 ## 주요 기능
 
