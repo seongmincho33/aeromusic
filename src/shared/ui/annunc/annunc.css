@@ -1,0 +1,72 @@
+.av-annunc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  border: 1px solid #000;
+  position: relative;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    filter 0.08s,
+    transform 0.05s;
+  min-width: 56px;
+  text-align: center;
+  background: #1a1c1f;
+  color: #4a4f55;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+}
+.av-annunc:active { transform: translateY(1px); }
+.av-annunc:focus { outline: none; }
+.av-annunc.on.red {
+  background: linear-gradient(180deg, #e63946, #b3242f);
+  color: #fff5f5;
+  box-shadow:
+    var(--red-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+  border-color: #6b0e15;
+}
+.av-annunc.on.amber {
+  background: linear-gradient(180deg, #f5b342, #c08818);
+  color: #2a1a00;
+  box-shadow:
+    var(--amber-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+  border-color: #6b4a08;
+}
+.av-annunc.on.green {
+  background: linear-gradient(180deg, #3ddc7e, #1a8a4a);
+  color: #021507;
+  box-shadow:
+    var(--green-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+  border-color: #0a5028;
+}
+.av-annunc.on.blue {
+  background: linear-gradient(180deg, #3aa9ff, #1768b8);
+  color: #001528;
+  box-shadow:
+    var(--blue-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+  border-color: #084078;
+}
+.av-annunc.on.white {
+  background: linear-gradient(180deg, #e8ebef, #9aa0a6);
+  color: #0a0b0c;
+  box-shadow:
+    0 0 6px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border-color: #4a4f55;
+}

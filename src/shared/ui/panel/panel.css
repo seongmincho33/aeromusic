@@ -1,0 +1,34 @@
+.av-panel {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.03), transparent 60%),
+    repeating-linear-gradient(
+      90deg,
+      var(--panel-1) 0px,
+      var(--panel-1) 2px,
+      #22252a 2px,
+      #22252a 3px
+    ),
+    var(--panel-1);
+  border: 1px solid var(--panel-line);
+  border-top-color: var(--panel-3);
+  border-left-color: var(--panel-3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.6),
+    0 2px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  position: relative;
+}
+
+.av-subpanel {
+  background:
+    repeating-linear-gradient(90deg, #1f2226 0, #1f2226 2px, #1c1f23 2px, #1c1f23 3px),
+    #1f2226;
+  border: 1px solid #0a0b0c;
+  border-top-color: #2f3338;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+  position: relative;
+}

@@ -1,0 +1,11 @@
+.av-keypad {
+  width: 100%;
+  height: 28px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #cacfd4;
+}
+.av-keypad.accent {
+  color: #ffd584;
+}

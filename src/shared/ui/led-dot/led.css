@@ -1,0 +1,29 @@
+.av-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1a1c1f;
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  display: inline-block;
+}
+.av-led.on.red {
+  background: radial-gradient(circle at 35% 30%, #ff6b75, #c81825 70%);
+  box-shadow: 0 0 6px #e63946, inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.av-led.on.amber {
+  background: radial-gradient(circle at 35% 30%, #ffd584, #d49025 70%);
+  box-shadow: 0 0 6px #f5b342, inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.av-led.on.green {
+  background: radial-gradient(circle at 35% 30%, #8cffb8, #1a9a52 70%);
+  box-shadow: 0 0 6px #3ddc7e, inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.av-led.on.blue {
+  background: radial-gradient(circle at 35% 30%, #8cd4ff, #1768b8 70%);
+  box-shadow: 0 0 6px #3aa9ff, inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.av-led.on.yellow {
+  background: radial-gradient(circle at 35% 30%, #fff0a0, #d4b020 70%);
+  box-shadow: 0 0 6px #f3d24a, inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}

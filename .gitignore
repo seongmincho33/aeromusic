@@ -1,0 +1,38 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# build
+dist
+dist-ssr
+build
+
+# tauri
+src-tauri/target
+src-tauri/gen/schemas
+
+# local media (GitHub 100MB 파일 제한 초과)
+music/
+
+# ts build cache
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+
+# editor
+.vscode
+.idea
+*.swp
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log

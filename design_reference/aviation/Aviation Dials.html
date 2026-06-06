@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Aviation Dials — Component Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  body { background: oklch(0.10 0.005 250); }
+  .gauge-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+  }
+  .gauge-stack .panel-label { margin-top: 0; }
+  .controls { width: 100%; max-width: 280px; }
+  .meta {
+    color: oklch(0.55 0.005 250);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .panel-six {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 12px;
+    padding: 20px;
+    background:
+      radial-gradient(ellipse at 30% 20%, oklch(0.26 0.005 250) 0%, transparent 60%),
+      linear-gradient(180deg, var(--panel) 0%, var(--panel-edge) 100%);
+    border: 1px solid oklch(0.10 0.005 250);
+    border-radius: 8px;
+    box-shadow: 0 8px 30px oklch(0 0 0 / 0.6);
+  }
+  .six-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .six-cell .panel-label { margin: 0; font-size: 8px; }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="dials/primitives.jsx"></script>
+<script type="text/babel" src="dials/airspeed.jsx"></script>
+<script type="text/babel" src="dials/altimeter.jsx"></script>
+<script type="text/babel" src="dials/attitude.jsx"></script>
+<script type="text/babel" src="dials/heading.jsx"></script>
+<script type="text/babel" src="dials/vsi.jsx"></script>
+<script type="text/babel" src="dials/turn.jsx"></script>
+<script type="text/babel" src="dials/rpm.jsx"></script>
+<script type="text/babel" src="dials/fuel.jsx"></script>
+<script type="text/babel" src="dials/hsi.jsx"></script>
+<script type="text/babel" src="dials/radar.jsx"></script>
+<script type="text/babel" src="dials/efis.jsx"></script>
+<script type="text/babel" src="dials/mfd.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── Live demo state ──────────────────────────────────────────────────────
+function useFlightDemo() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setT((x) => x + dt);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return t;
+}
+
+function Slider({ label, value, min, max, step = 1, onChange, suffix = '' }) {
+  return (
+    <label>
+      <span>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))} />
+      <span className="val">{typeof value === 'number' ? value.toFixed(step < 1 ? 1 : 0) : value}{suffix}</span>
+    </label>
+  );
+}
+
+// ── Cards (each gauge with its own controls) ─────────────────────────────
+function AirspeedCard() {
+  const [v, setV] = useState(180);
+  return (
+    <div className="gauge-stack">
+      <AirspeedIndicator value={v} />
+      <div className="panel-label">AIRSPEED INDICATOR · 0–400 KT</div>
+      <div className="controls">
+        <Slider label="KIAS" value={v} min={0} max={400} step={1} onChange={setV} suffix=" kt" />
+      </div>
+    </div>
+  );
+}
+
+function AltimeterCard() {
+  const [v, setV] = useState(8420);
+  return (
+    <div className="gauge-stack">
+      <Altimeter value={v} />
+      <div className="panel-label">ALTIMETER · 3-NEEDLE BARO</div>
+      <div className="controls">
+        <Slider label="ALT" value={v} min={0} max={50000} step={10} onChange={setV} suffix=" ft" />
+      </div>
+    </div>
+  );
+}
+
+function AttitudeCard() {
+  const [pitch, setPitch] = useState(8);
+  const [roll, setRoll] = useState(-12);
+  return (
+    <div className="gauge-stack">
+      <AttitudeIndicator pitch={pitch} roll={roll} />
+      <div className="panel-label">ATTITUDE INDICATOR · ARTIFICIAL HORIZON</div>
+      <div className="controls">
+        <Slider label="PITCH" value={pitch} min={-30} max={30} step={1} onChange={setPitch} suffix="°" />
+        <Slider label="ROLL"  value={roll}  min={-60} max={60} step={1} onChange={setRoll}  suffix="°" />
+      </div>
+    </div>
+  );
+}
+
+function HeadingCard() {
+  const [hdg, setHdg] = useState(124);
+  return (
+    <div className="gauge-stack">
+      <HeadingIndicator heading={hdg} />
+      <div className="panel-label">HEADING INDICATOR · DG</div>
+      <div className="controls">
+        <Slider label="HDG" value={hdg} min={0} max={359} step={1} onChange={setHdg} suffix="°" />
+      </div>
+    </div>
+  );
+}
+
+function VSICard() {
+  const [v, setV] = useState(800);
+  return (
+    <div className="gauge-stack">
+      <VSI value={v / 100} max={20} />
+      <div className="panel-label">VERTICAL SPEED · ±2000 FT/MIN</div>
+      <div className="controls">
+        <Slider label="VS" value={v} min={-2500} max={2500} step={10} onChange={setV} suffix=" fpm" />
+      </div>
+    </div>
+  );
+}
+
+function TurnCard() {
+  const [rate, setRate] = useState(1);
+  const [slip, setSlip] = useState(-0.2);
+  return (
+    <div className="gauge-stack">
+      <TurnCoordinator rate={rate} slip={slip} />
+      <div className="panel-label">TURN COORDINATOR · RATE + SLIP</div>
+      <div className="controls">
+        <Slider label="RATE" value={rate} min={-2} max={2}  step={0.1} onChange={setRate} />
+        <Slider label="SLIP" value={slip} min={-1} max={1}  step={0.05} onChange={setSlip} />
+      </div>
+    </div>
+  );
+}
+
+function RPMCard() {
+  const [v, setV] = useState(78);
+  return (
+    <div className="gauge-stack">
+      <RPMGauge value={v} max={100} redline={95} />
+      <div className="panel-label">TACHOMETER · ENGINE %N1</div>
+      <div className="controls">
+        <Slider label="N1" value={v} min={0} max={105} step={0.5} onChange={setV} suffix=" %" />
+      </div>
+    </div>
+  );
+}
+
+function FuelCard() {
+  const [v, setV] = useState(0.62);
+  return (
+    <div className="gauge-stack">
+      <FuelGauge value={v} />
+      <div className="panel-label">FUEL QUANTITY · ½ DIAL</div>
+      <div className="controls">
+        <Slider label="QTY" value={v * 100} min={0} max={100} step={1}
+          onChange={(x) => setV(x / 100)} suffix=" %" />
+      </div>
+    </div>
+  );
+}
+
+function HSICard() {
+  const [hdg, setHdg] = useState(124);
+  const [crs, setCrs] = useState(150);
+  const [dev, setDev] = useState(0.4);
+  const [brg, setBrg] = useState(70);
+  return (
+    <div className="gauge-stack">
+      <HSI heading={hdg} course={crs} deviation={dev} bearing={brg} />
+      <div className="panel-label">HSI · CRT PHOSPHOR</div>
+      <div className="controls">
+        <Slider label="HDG" value={hdg} min={0} max={359} step={1} onChange={setHdg} suffix="°" />
+        <Slider label="CRS" value={crs} min={0} max={359} step={1} onChange={setCrs} suffix="°" />
+        <Slider label="DEV" value={dev} min={-2} max={2} step={0.1} onChange={setDev} />
+        <Slider label="BRG" value={brg} min={0} max={359} step={1} onChange={setBrg} suffix="°" />
+      </div>
+    </div>
+  );
+}
+
+function RadarCard() {
+  const t = useFlightDemo();
+  const sweep = (t * 60) % 360;
+  const targets = [
+    { angle: 35,  range: 0.55, id: 'T01' },
+    { angle: 80,  range: 0.32, id: 'T02' },
+    { angle: 142, range: 0.78, id: 'T03' },
+    { angle: 215, range: 0.40, id: 'T04' },
+    { angle: 290, range: 0.62, id: 'T05' },
+    { angle: 320, range: 0.22 },
+    { angle: 12,  range: 0.85 },
+    { angle: 178, range: 0.48 },
+  ];
+  return (
+    <div className="gauge-stack">
+      <RadarScope sweep={sweep} targets={targets} />
+      <div className="panel-label">RADAR SCOPE · 360° SWEEP</div>
+      <div className="meta">AUTO · 8 TGT TRACKED</div>
+    </div>
+  );
+}
+
+function EFISCard() {
+  return (
+    <div className="gauge-stack">
+      <EFISReadout />
+      <div className="panel-label">EFIS · NAV STATUS</div>
+      <div className="meta">12-CHANNEL READOUT</div>
+    </div>
+  );
+}
+
+function MFDCard() {
+  const t = useFlightDemo();
+  const sweep = (t * 70) % 360;
+  const [mode, setMode] = useState('FCR'); // FCR | HSD | DATA
+  const [tone, setTone] = useState('green');
+  const [pressed, setPressed] = useState({});
+
+  const labelsByMode = {
+    FCR: {
+      top:    ['FCR', 'WPN', 'HSD', 'DTE', 'TEST'],
+      right:  ['RWS', 'TWS', 'VS',  'ACM', 'GUN'],
+      bottom: ['SCAN', 'AZ',  'EL',  'BAR', 'SCALE'],
+      left:   ['M1',  'M3',  'IFF', 'LINK', 'EXP'],
+    },
+    HSD: {
+      top:    ['FCR', 'WPN', 'HSD', 'DTE', 'TEST'],
+      right:  ['CNTR', 'DEP', 'NORM', 'EXP1', 'EXP2'],
+      bottom: ['10',  '20',  '40',  '80',  '160'],
+      left:   ['CRS', 'BRG', 'WPT', 'STPT', 'TCN'],
+    },
+    DATA: {
+      top:    ['FCR', 'WPN', 'HSD', 'DTE', 'TEST'],
+      right:  ['ENG', 'FUEL','HYD', 'ELEC','BIT'],
+      bottom: ['INC', 'DEC', 'SEL', 'CLR', 'ENT'],
+      left:   ['SYS', 'CAUT','WARN','PAGE','OPT'],
+    },
+  };
+  const activeMap = {
+    FCR:  { top: [true,false,false,false,false], right: [true] },
+    HSD:  { top: [false,false,true,false,false], right: [false,false,true] },
+    DATA: { top: [false,false,false,true,false], right: [true] },
+  };
+
+  const targets = [
+    { angle: 350, range: 0.55, alt: '24' },
+    { angle: 18,  range: 0.32, alt: '08' },
+    { angle: 340, range: 0.78, alt: '32' },
+    { angle: 10,  range: 0.22, alt: '14' },
+  ];
+
+  const onPress = (side, idx, label) => {
+    if (side === 'top') {
+      if (label === 'FCR')  setMode('FCR');
+      if (label === 'HSD')  setMode('HSD');
+      if (label === 'DTE')  setMode('DATA');
+    }
+    const key = `${side}-${idx}`;
+    setPressed((p) => ({ ...p, [key]: !p[key] }));
+  };
+
+  const screen = mode === 'FCR'
+    ? <MFDTacticalScreen sweep={sweep} targets={targets} />
+    : mode === 'HSD'
+      ? <MFDMapScreen heading={(t * 6) % 360} />
+      : <MFDDataScreen />;
+
+  return (
+    <div className="gauge-stack">
+      <MFD
+        width={360}
+        height={400}
+        labels={labelsByMode[mode]}
+        active={activeMap[mode]}
+        onPress={onPress}
+        screenTone={tone}
+        title={mode === 'FCR' ? 'FIRE CONTROL RADAR' : mode === 'HSD' ? 'HORIZONTAL SITUATION' : 'SYSTEM DATA'}
+      >
+        {screen}
+      </MFD>
+      <div className="panel-label">MULTI-FUNCTION DISPLAY · 20 OSBs</div>
+      <div className="controls">
+        <Slider label="MODE" value={['FCR','HSD','DATA'].indexOf(mode)} min={0} max={2} step={1}
+          onChange={(v) => setMode(['FCR','HSD','DATA'][v])} suffix={` ${mode}`} />
+        <Slider label="TONE" value={['green','amber','color'].indexOf(tone)} min={0} max={2} step={1}
+          onChange={(v) => setTone(['green','amber','color'][v])} suffix={` ${tone}`} />
+      </div>
+    </div>
+  );
+}
+
+// ── Six-pack: live-animated full panel ───────────────────────────────────
+function SixPack() {
+  const t = useFlightDemo();
+  // Drive every dial off a single time variable so they breathe together.
+  const airspeed = 180 + Math.sin(t * 0.4) * 30;
+  const altitude = 8500 + Math.sin(t * 0.2) * 800 + t * 12;
+  const pitch    = Math.sin(t * 0.6) * 6;
+  const roll     = Math.sin(t * 0.3) * 18;
+  const heading  = (90 + t * 4) % 360;
+  const vs       = Math.sin(t * 0.2) * 800;
+  const turnRate = Math.sin(t * 0.3) * 1.4;
+  const slip     = Math.cos(t * 0.5) * 0.3;
+
+  const cell = (label, body) => (
+    <div className="six-cell">
+      {body}
+      <div className="panel-label">{label}</div>
+    </div>
+  );
+
+  return (
+    <div style={{ padding: 20 }}>
+      <div className="panel-six">
+        {cell('AIRSPEED',  <AirspeedIndicator value={airspeed} size={180} />)}
+        {cell('ATTITUDE',  <AttitudeIndicator pitch={pitch} roll={roll} size={180} />)}
+        {cell('ALTITUDE',  <Altimeter value={altitude} size={180} />)}
+        {cell('TURN',      <TurnCoordinator rate={turnRate} slip={slip} size={180} />)}
+        {cell('HEADING',   <HeadingIndicator heading={heading} size={180} />)}
+        {cell('VERT SPD',  <VSI value={vs / 100} max={20} size={180} />)}
+      </div>
+    </div>
+  );
+}
+
+// ── Color & needle anatomy reference card ────────────────────────────────
+function AnatomyCard() {
+  const swatches = [
+    ['Panel',     'var(--panel)'],
+    ['Bezel hi',  'var(--bezel-1)'],
+    ['Bezel lo',  'var(--bezel-3)'],
+    ['Face',      'var(--face)'],
+    ['Face dark', 'var(--face-dark)'],
+    ['Phosphor',  'var(--phosphor)'],
+    ['Sky',       'var(--sky)'],
+    ['Ground',    'var(--ground)'],
+    ['Caution',   'var(--caution)'],
+    ['Warn',      'var(--warn)'],
+  ];
+  return (
+    <div style={{ padding: 24, color: 'var(--face)', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', marginBottom: 16, fontFamily: "'JetBrains Mono', monospace" }}>
+        SYSTEM TOKENS
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 28 }}>
+        {swatches.map(([name, color]) => (
+          <div key={name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 28, height: 28, background: color, borderRadius: 4, border: '1px solid oklch(0.30 0.005 250)' }} />
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, opacity: 0.8 }}>{name}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', marginBottom: 16, fontFamily: "'JetBrains Mono', monospace" }}>
+        NEEDLE STYLES
+      </div>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        {['pointer', 'arrow', 'thin', 'fat'].map((shape) => (
+          <div key={shape} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <div className="bezel" style={{ width: 110, height: 110 }}>
+              <div className="bezel-inner">
+                <svg viewBox="0 0 200 200" width="100%" height="100%">
+                  <TickRing cx={100} cy={100} r={88} startDeg={-135} endDeg={135}
+                    count={11} length={6} width={1.4} major={1} majorLength={12} majorWidth={2.5} />
+                  <Needle cx={100} cy={100} deg={-30} length={78} width={6} shape={shape} />
+                </svg>
+                <div className="glass" />
+              </div>
+            </div>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, opacity: 0.7, textTransform: 'uppercase', letterSpacing: '0.12em' }}>
+              {shape}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Wire it all up into a design canvas ──────────────────────────────────
+function App() {
+  return (
+    <DesignCanvas
+      title="Aviation Dials — Component Set"
+      subtitle="React components for cockpit instruments. Drag to pan · scroll to zoom · click an artboard to focus."
+    >
+      <DCSection id="primary-flight" title="Primary Flight Instruments">
+        <DCArtboard id="airspeed"  label="Airspeed Indicator"     width={320} height={460}><AirspeedCard /></DCArtboard>
+        <DCArtboard id="attitude"  label="Attitude Indicator"     width={320} height={460}><AttitudeCard /></DCArtboard>
+        <DCArtboard id="altimeter" label="Altimeter (3-needle)"   width={320} height={460}><AltimeterCard /></DCArtboard>
+        <DCArtboard id="heading"   label="Heading Indicator"      width={320} height={460}><HeadingCard /></DCArtboard>
+        <DCArtboard id="vsi"       label="Vertical Speed"         width={320} height={460}><VSICard /></DCArtboard>
+        <DCArtboard id="turn"      label="Turn Coordinator"       width={320} height={460}><TurnCard /></DCArtboard>
+      </DCSection>
+
+      <DCSection id="engine" title="Engine & Systems">
+        <DCArtboard id="rpm"  label="Tachometer / N1"  width={320} height={460}><RPMCard /></DCArtboard>
+        <DCArtboard id="fuel" label="Fuel Quantity"    width={320} height={460}><FuelCard /></DCArtboard>
+      </DCSection>
+
+      <DCSection id="crt" title="CRT / Glass Cockpit">
+        <DCArtboard id="hsi"   label="HSI (CRT)"        width={340} height={520}><HSICard /></DCArtboard>
+        <DCArtboard id="radar" label="Radar Scope"      width={340} height={460}><RadarCard /></DCArtboard>
+        <DCArtboard id="efis"  label="EFIS Readout"     width={340} height={340}><EFISCard /></DCArtboard>
+      </DCSection>
+
+      <DCSection id="mfd" title="MFD — Display + Surrounding Buttons">
+        <DCArtboard id="mfd-main" label="MFD with 20 OSBs · click buttons / change mode" width={460} height={580}>
+          <MFDCard />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="composed" title="Composed: Live ‘Six-Pack’ Panel">
+        <DCArtboard id="six-pack" label="Standard Six-Pack — auto-animated" width={680} height={500}>
+          <SixPack />
+        </DCArtboard>
+        <DCArtboard id="anatomy" label="Tokens & Needle Styles" width={420} height={500}>
+          <AnatomyCard />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

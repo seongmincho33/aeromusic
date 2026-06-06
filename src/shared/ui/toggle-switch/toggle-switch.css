@@ -1,0 +1,30 @@
+.av-toggle {
+  width: 22px;
+  height: 50px;
+  background: linear-gradient(180deg, #15171a, #0a0b0c);
+  border: 1px solid #000;
+  border-radius: 3px;
+  position: relative;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+}
+.av-toggle:focus { outline: none; }
+.av-toggle .tip {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 18px;
+  margin-left: -6px;
+  background: linear-gradient(180deg, #b8bdc2, #6a7078);
+  border-radius: 3px 3px 6px 6px;
+  border: 1px solid #2a2d31;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.6);
+  transition: top 0.15s, height 0.15s;
+}
+.av-toggle.up .tip { top: 4px; }
+.av-toggle.down .tip { bottom: 4px; top: auto; }
+.av-toggle.mid .tip { top: 50%; transform: translateY(-50%); height: 14px; }

@@ -1,0 +1,43 @@
+.av-knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.av-knob {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #5a6068 0%, #2a2d31 50%, #15171a 100%);
+  border: 1px solid #000;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.6);
+  position: relative;
+  cursor: ns-resize;
+  user-select: none;
+}
+.av-knob-knurl {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#1a1c1f 0deg 6deg, #2a2d31 6deg 12deg);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.av-knob-cap {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a3f45 0%, #15171a 80%);
+  border: 1px solid #000;
+}
+.av-knob-mark {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 40%;
+  background: #f5b342;
+  margin-left: -1px;
+  border-radius: 1px;
+  box-shadow: 0 0 4px #f5b342;
+}

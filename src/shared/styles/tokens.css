@@ -1,0 +1,33 @@
+:root {
+  --panel-0: #1a1c1f;
+  --panel-1: #25282c;
+  --panel-2: #2f3338;
+  --panel-3: #3a3f45;
+  --panel-line: #0a0b0c;
+  --screw: #4a4f55;
+  --instr-face: #07090b;
+  --instr-face-2: #0d1014;
+  --bezel: #16181b;
+  --metal-light: #5a6068;
+
+  --ink: #e8ebef;
+  --ink-dim: #8c9298;
+  --ink-faint: #5a6168;
+
+  --amber: #f5b342;
+  --amber-glow: 0 0 8px rgba(245, 179, 66, 0.7);
+  --red: #e63946;
+  --red-glow: 0 0 10px rgba(230, 57, 70, 0.85);
+  --green: #3ddc7e;
+  --green-glow: 0 0 8px rgba(61, 220, 126, 0.7);
+  --blue-led: #3aa9ff;
+  --blue-glow: 0 0 8px rgba(58, 169, 255, 0.7);
+  --yellow: #f3d24a;
+
+  --crt-green: #6dffa6;
+  --crt-amber: #ffba5c;
+  --horizon-sky: #2a6fb3;
+  --horizon-sky-2: #1a4a82;
+  --horizon-ground: #6b3a1a;
+  --horizon-ground-2: #3d2110;
+}

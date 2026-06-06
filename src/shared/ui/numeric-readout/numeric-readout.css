@@ -1,0 +1,18 @@
+.av-readout {
+  background: #020303;
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.av-readout-label {
+  font-size: 8px;
+  color: #5a6168;
+}
+.av-readout-val {
+  font-size: 14px;
+  color: #f5b342;
+  text-shadow: 0 0 6px rgba(245, 179, 66, 0.7);
+}
